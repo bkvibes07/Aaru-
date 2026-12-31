@@ -1,0 +1,330 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Happy New Year 2027, Aaru</title>
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: 'Segoe UI', system-ui, -apple-system, sans-serif;
+      background: radial-gradient(circle at top, #1f1147 0%, #0d0724 55%, #05020f 100%);
+      color: #f8f4ff;
+      min-height: 100vh;
+      overflow-x: hidden;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+      text-align: center;
+    }
+
+    canvas#sky {
+      position: fixed;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      z-index: 0;
+      pointer-events: none;
+    }
+
+    .container {
+      position: relative;
+      z-index: 2;
+      width: 100%;
+      max-width: 500px;
+      background: rgba(25, 14, 58, 0.72);
+      backdrop-filter: blur(14px);
+      -webkit-backdrop-filter: blur(14px);
+      border: 1px solid rgba(212, 175, 255, 0.25);
+      border-radius: 24px;
+      padding: 28px 22px;
+      box-shadow: 0 20px 60px rgba(0, 0, 0, 0.55);
+    }
+
+    .badge {
+      display: inline-block;
+      font-size: 12px;
+      letter-spacing: 1.5px;
+      text-transform: uppercase;
+      color: #ffd86b;
+      background: rgba(255, 216, 107, 0.12);
+      border: 1px solid rgba(255, 216, 107, 0.35);
+      padding: 5px 14px;
+      border-radius: 999px;
+      margin-bottom: 14px;
+    }
+
+    h1 {
+      font-size: 26px;
+      line-height: 1.25;
+      background: linear-gradient(90deg, #fff5d6, #ffd86b, #e0b3ff);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      margin-bottom: 10px;
+    }
+
+    p.subtitle {
+      font-size: 14px;
+      color: #d8c8ff;
+      line-height: 1.55;
+      margin-bottom: 20px;
+    }
+
+    .step { display: none; animation: fadeUp 0.6s ease; }
+    .step.active { display: block; }
+
+    @keyframes fadeUp {
+      from { opacity: 0; transform: translateY(16px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    .btn {
+      display: inline-block;
+      margin-top: 14px;
+      padding: 12px 26px;
+      border: none;
+      border-radius: 999px;
+      background: linear-gradient(135deg, #a855f7, #ec4899);
+      color: #fff;
+      font-size: 15px;
+      font-weight: 600;
+      cursor: pointer;
+      box-shadow: 0 8px 24px rgba(168, 85, 247, 0.45);
+      transition: transform 0.2s, box-shadow 0.2s;
+    }
+    .btn:hover { transform: translateY(-2px); box-shadow: 0 12px 28px rgba(236, 72, 153, 0.55); }
+
+    .note-box {
+      background: rgba(255, 255, 255, 0.06);
+      border: 1px solid rgba(255, 255, 255, 0.14);
+      border-radius: 16px;
+      padding: 18px;
+      text-align: left;
+      font-size: 14.5px;
+      line-height: 1.7;
+      color: #f3eaff;
+      min-height: 120px;
+      margin-bottom: 12px;
+    }
+
+    .cards {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 12px;
+      margin: 14px 0;
+    }
+    .card {
+      background: rgba(255, 255, 255, 0.08);
+      border: 1px solid rgba(212, 175, 255, 0.28);
+      border-radius: 14px;
+      padding: 14px;
+      cursor: pointer;
+      transition: transform 0.25s, background 0.25s;
+    }
+    .card:hover { background: rgba(255, 255, 255, 0.14); transform: scale(1.02); }
+    .card h3 { font-size: 15px; color: #ffd86b; margin-bottom: 4px; }
+    .card p { font-size: 13.5px; color: #e9ddff; }
+
+    .lantern {
+      font-size: 64px;
+      margin: 16px auto;
+      display: inline-block;
+      transition: transform 2.2s ease-in, opacity 2.2s ease-in;
+      cursor: pointer;
+      filter: drop-shadow(0 0 18px #ffb703);
+    }
+    .lantern.fly { transform: translateY(-260px) scale(0.5); opacity: 0; }
+
+    .polaroids {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 10px;
+      margin: 18px 0 10px;
+    }
+    .polaroid {
+      background: #fff;
+      color: #2d1b4e;
+      padding: 6px 6px 14px;
+      border-radius: 8px;
+      box-shadow: 0 10px 24px rgba(0, 0, 0, 0.45);
+      transition: transform 0.25s;
+    }
+    .polaroid:hover { transform: scale(1.05) rotate(0deg) !important; z-index: 3; }
+    .polaroid:nth-child(1) { transform: rotate(-4deg); }
+    .polaroid:nth-child(2) { transform: rotate(2deg); }
+    .polaroid:nth-child(3) { transform: rotate(-2deg); }
+    .polaroid img {
+      width: 100%;
+      aspect-ratio: 3 / 4;
+      object-fit: cover;
+      border-radius: 4px;
+      display: block;
+    }
+    .polaroid span {
+      display: block;
+      margin-top: 6px;
+      font-size: 11px;
+      font-weight: 600;
+    }
+
+    .dots {
+      display: flex;
+      justify-content: center;
+      gap: 8px;
+      margin-top: 18px;
+    }
+    .dot {
+      width: 9px;
+      height: 9px;
+      border-radius: 50%;
+      background: rgba(255, 255, 255, 0.25);
+      cursor: pointer;
+    }
+    .dot.active { background: #ffd86b; transform: scale(1.2); }
+
+    @media (max-width: 420px) {
+      .polaroids { grid-template-columns: 1fr; max-width: 220px; margin: 14px auto; }
+      .polaroid { transform: none !important; }
+    }
+  </style>
+</head>
+<body>
+  <canvas id="sky"></canvas>
+
+  <div class="container">
+    <div class="badge">For Aaru • From Nishit</div>
+
+    <!-- Step 1 -->
+    <div class="step active" id="step1">
+      <h1>Happy New Year 2027, Aaru ✨</h1>
+      <p class="subtitle">I made a tiny starry universe just for you to welcome 2027 together.</p>
+      <button class="btn" onclick="goStep(2)">Open Your Note 💌</button>
+    </div>
+
+    <!-- Step 2 -->
+    <div class="step" id="step2">
+      <h1>A Note For You</h1>
+      <div class="note-box" id="typeNote"></div>
+      <p style="font-size:13px; color:#ffd86b; text-align:right;">— Always yours, Nishit ❤️</p>
+      <button class="btn" onclick="goStep(3)">2027 Wishes 🌟</button>
+    </div>
+
+    <!-- Step 3 -->
+    <div class="step" id="step3">
+      <h1>My Promises For 2027</h1>
+      <div class="cards">
+        <div class="card">
+          <h3>✨ Success in all you do</h3>
+          <p>May every dream you chase in 2027 turn into something magical.</p>
+        </div>
+        <div class="card">
+          <h3>📣 Cheering loudest for you</h3>
+          <p>In every high and low, I’ll always be right beside you.</p>
+        </div>
+        <div class="card">
+          <h3>🌙 Endless memories</h3>
+          <p>More late-night talks, laughter, and adventures with you.</p>
+        </div>
+      </div>
+      <button class="btn" onclick="goStep(4)">Make a Wish 🏮</button>
+    </div>
+
+    <!-- Step 4 -->
+    <div class="step" id="step4">
+      <h1>Release a Sky Lantern</h1>
+      <p class="subtitle">Tap the lantern below to send our 2027 wishes into the stars.</p>
+      <div class="lantern" id="lantern" onclick="releaseLantern()">🏮</div>
+      <br />
+      <button class="btn" onclick="goStep(5)">See Our Photos 📸</button>
+    </div>
+
+    <!-- Step 5 -->
+    <div class="step" id="step5">
+      <h1>You Are My 2027, Aaru ❤️</h1>
+      <p class="subtitle">Every moment with you is my favorite memory.</p>
+      <div class="polaroids">
+        <div class="polaroid">
+          <img src="IMG-20261231-WA0015.webp" alt="Memory 1" />
+          <span>My Safe Place</span>
+        </div>
+        <div class="polaroid">
+          <img src="IMG-20261231-WA0017.webp" alt="Memory 2" />
+          <span>My Favorite Smile</span>
+        </div>
+        <div class="polaroid">
+          <img src="IMG-20261231-WA0016.webp" alt="Memory 3" />
+          <span>Always Us</span>
+        </div>
+      </div>
+      <button class="btn" onclick="goStep(1)">Replay Card 🔁</button>
+    </div>
+
+    <div class="dots" id="dots">
+      <div class="dot active" onclick="goStep(1)"></div>
+      <div class="dot" onclick="goStep(2)"></div>
+      <div class="dot" onclick="goStep(3)"></div>
+      <div class="dot" onclick="goStep(4)"></div>
+      <div class="dot" onclick="goStep(5)"></div>
+    </div>
+  </div>
+
+  <script>
+    const noteText = "Dear Aaru, as 2026 fades away and 2027 begins, I just want to thank you for being the brightest part of my life. Your smile makes everything feel lighter, and every memory with you is something I want to keep forever. Here's to another year of us, growing stronger and happier together.";
+    let typed = false;
+
+    function goStep(n) {
+      document.querySelectorAll('.step').forEach((s, i) => s.classList.toggle('active', i === n - 1));
+      document.querySelectorAll('.dot').forEach((d, i) => d.classList.toggle('active', i === n - 1));
+      if (n === 2 && !typed) {
+        typed = true;
+        const box = document.getElementById('typeNote');
+        let idx = 0;
+        const t = setInterval(() => {
+          box.textContent += noteText[idx++];
+          if (idx >= noteText.length) clearInterval(t);
+        }, 28);
+      }
+      if (n === 4) {
+        document.getElementById('lantern').classList.remove('fly');
+      }
+    }
+
+    function releaseLantern() {
+      document.getElementById('lantern').classList.add('fly');
+    }
+
+    // Starry sky animation
+    const c = document.getElementById('sky');
+    const ctx = c.getContext('2d');
+    let w, h, stars = [];
+    function resize() {
+      w = c.width = window.innerWidth;
+      h = c.height = window.innerHeight;
+      stars = Array.from({ length: 120 }, () => ({
+        x: Math.random() * w,
+        y: Math.random() * h,
+        r: Math.random() * 1.8 + 0.4,
+        a: Math.random(),
+        d: Math.random() * 0.02 + 0.005
+      }));
+    }
+    function draw() {
+      ctx.clearRect(0, 0, w, h);
+      for (const s of stars) {
+        s.a += s.d;
+        if (s.a > 1 || s.a < 0.1) s.d *= -1;
+        ctx.beginPath();
+        ctx.arc(s.x, s.y, s.r, 0, Math.PI * 2);
+        ctx.fillStyle = `rgba(255, 240, 200, ${s.a})`;
+        ctx.fill();
+      }
+      requestAnimationFrame(draw);
+    }
+    window.addEventListener('resize', resize);
+    resize();
+    draw();
+  </script>
+</body>
+</html>
